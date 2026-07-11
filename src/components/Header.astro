@@ -1,0 +1,26 @@
+---
+---
+<header class="top"><div class="wrap"><div class="head-grid">
+  <div>
+    <div class="eyebrow">Análisis cienciométrico · 2015–2026</div>
+    <h1 class="title">Facultad de Ciencias<br>Naturales y Exactas</h1>
+    <p class="sub">Universidad de Playa Ancha. Producción e impacto de <b>64 académicas y académicos</b>
+      en dos departamentos, con <b>OpenAlex</b> como base principal y <b>Google Scholar</b> como
+      cruce complementario. Los indicadores <span class="num">h</span> e
+      <span class="num">i10</span> son acumulados; obras y citas se acotan al período.</p>
+  </div>
+  <button class="toggle" id="themeBtn" aria-label="Cambiar tema">◐ Tema</button>
+</div></div></header>
+
+<script>
+  const btn = document.getElementById('themeBtn');
+  btn?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme');
+    const dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+    const next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('fcne-theme', next); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('themechange'));
+  });
+</script>

@@ -1,0 +1,40 @@
+---
+const { cyg, mfc } = Astro.props;
+const nf = new Intl.NumberFormat('es-CL');
+
+function sparkPoints(arr: number[]) {
+  const max = Math.max(...arr, 1);
+  return arr.map((v, i) => `${((i / (arr.length - 1)) * 100).toFixed(1)},${(1 - v / max).toFixed(3)}`).join(' ');
+}
+const depts = [
+  { d: cyg, name: 'Ciencias y Geografía', v: 'var(--cyg)' },
+  { d: mfc, name: 'Matemática, Física y Computación', v: 'var(--mfc)' },
+];
+---
+<section id="dep">
+  <div class="wrap">
+    <div class="sec-label">Comparación por departamento</div>
+    <div class="depts">
+      {depts.map((x) => (
+        <div class="panel" style={`--dc:${x.v}`}>
+          <div class="panel-top">
+            <h3><span class="dot"></span>{x.name}</h3>
+            <div class="meta">{x.d.idx} de {x.d.n} con producción indexada · {Math.round((100 * x.d.idx) / x.d.n)}%</div>
+          </div>
+          <div class="mini">
+            <div><div class="v num">{nf.format(x.d.w)}</div><div class="k">obras 15–26</div></div>
+            <div><div class="v num">{nf.format(x.d.c)}</div><div class="k">citas</div></div>
+            <div><div class="v num">{x.d.hmax}</div><div class="k">h máx</div></div>
+            <div><div class="v num">{x.d.hmed}</div><div class="k">h mediana</div></div>
+          </div>
+          <div class="strip">
+            <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points={sparkPoints(x.d.w_year)} fill="none" stroke={x.v}
+                vector-effect="non-scaling-stroke" style="stroke-width:2.2px" />
+            </svg>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

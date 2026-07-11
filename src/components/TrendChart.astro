@@ -1,0 +1,92 @@
+---
+const { years, cyg, mfc } = Astro.props;
+const series = {
+  years,
+  cyg_w: cyg.w_year, cyg_c: cyg.c_year,
+  mfc_w: mfc.w_year, mfc_c: mfc.c_year,
+};
+---
+<section id="trend">
+  <div class="wrap">
+    <div class="sec-label">Evolución anual</div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="legend">
+          <span><i style="background:var(--cyg)"></i>Ciencias y Geografía</span>
+          <span><i style="background:var(--mfc)"></i>Matemática, Física y Computación</span>
+        </div>
+        <div class="segmented" role="group" aria-label="Métrica">
+          <button id="btnW" aria-pressed="true">Obras</button>
+          <button id="btnC" aria-pressed="false">Citas</button>
+        </div>
+      </div>
+      <canvas id="chart" aria-label="Gráfico de evolución anual de obras y citas por departamento"></canvas>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="series-data" set:html={JSON.stringify(series)}></script>
+
+<script>
+  const S = JSON.parse(document.getElementById('series-data')!.textContent || '{}');
+  const cv = document.getElementById('chart') as HTMLCanvasElement;
+  const ctx = cv.getContext('2d')!;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let metric: 'w' | 'c' = 'w';
+
+  const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  function draw(progress: number) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = cv.clientWidth, H = Math.max(240, Math.min(360, W * 0.42));
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const padL = 44, padR = 16, padT = 16, padB = 30, yrs = S.years;
+    const A = metric === 'w' ? S.cyg_w : S.cyg_c;
+    const B = metric === 'w' ? S.mfc_w : S.mfc_c;
+    const max = Math.max(...A, ...B, 1), nice = Math.max(4, Math.ceil(max / 4) * 4);
+    const x = (i: number) => padL + (W - padL - padR) * (i / (yrs.length - 1));
+    const y = (v: number) => padT + (H - padT - padB) * (1 - v / nice);
+    ctx.font = '11px ' + css('--mono'); ctx.textBaseline = 'middle';
+    ctx.strokeStyle = css('--line2'); ctx.fillStyle = css('--faint'); ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const v = (nice * g) / 4, yy = y(v);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(String(Math.round(v)), padL - 8, yy);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    yrs.forEach((yr: number, i: number) => {
+      if (i % 2 === 0 || i === yrs.length - 1) ctx.fillText("'" + String(yr).slice(2), x(i), H - padB + 8);
+    });
+    function line(arr: number[], color: string) {
+      const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+      grad.addColorStop(0, color + '30'); grad.addColorStop(1, color + '00');
+      const n = Math.max(2, Math.round(1 + (arr.length - 1) * progress));
+      ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const px = x(i), py = y(arr[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke();
+      ctx.lineTo(x(n - 1), H - padB); ctx.lineTo(x(0), H - padB); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      if (progress >= 1) {
+        const li = arr.length - 1; ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x(li), y(arr[li]), 3.6, 0, 7); ctx.fill();
+        ctx.fillStyle = css('--card'); ctx.beginPath(); ctx.arc(x(li), y(arr[li]), 1.6, 0, 7); ctx.fill();
+      }
+    }
+    line(A, css('--cyg')); line(B, css('--mfc'));
+  }
+  function animate() {
+    if (reduce) { draw(1); return; }
+    const t0 = performance.now();
+    (function f(t: number) { const p = Math.min((t - t0) / 850, 1); draw(p); if (p < 1) requestAnimationFrame(f); })(t0);
+  }
+  const btnW = document.getElementById('btnW')!, btnC = document.getElementById('btnC')!;
+  btnW.addEventListener('click', () => { metric = 'w'; btnW.setAttribute('aria-pressed', 'true'); btnC.setAttribute('aria-pressed', 'false'); animate(); });
+  btnC.addEventListener('click', () => { metric = 'c'; btnC.setAttribute('aria-pressed', 'true'); btnW.setAttribute('aria-pressed', 'false'); animate(); });
+  addEventListener('resize', () => draw(1));
+  document.addEventListener('themechange', () => draw(1));
+  const io = new IntersectionObserver((es, obs) => {
+    es.forEach((e) => { if (e.isIntersecting) { animate(); obs.disconnect(); } });
+  }, { threshold: 0.3 });
+  io.observe(cv);
+</script>

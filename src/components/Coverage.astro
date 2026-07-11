@@ -1,0 +1,89 @@
+---
+const { people, comparison } = Astro.props;
+const total = people.length;
+const oa = people.filter((p: any) => p.indexado).length;
+const gs = people.filter((p: any) => p.gs).length;
+
+const sources = [
+  { name: 'OpenAlex', n: oa, color: 'var(--cyg)', note: 'base principal' },
+  { name: 'Google Scholar', n: gs, color: 'var(--mfc)', note: 'perfiles verificados' },
+  { name: 'Web of Science', n: 0, color: 'var(--faint)', note: 'exportación pendiente', pend: true },
+];
+const maxCit = Math.max(...comparison.map((c: any) => c.gs_cit), 1);
+const nf = new Intl.NumberFormat('es-CL');
+---
+<section id="cov">
+  <div class="wrap">
+    <div class="sec-label">Cobertura de fuentes</div>
+    <div class="cov-grid">
+      <div class="cov-card">
+        <h3 class="cov-h">Académicos con perfil por fuente</h3>
+        <p class="cov-sub">De {total} académicos de la facultad, cuántos tienen producción identificable en cada base.</p>
+        <div class="cov-list">
+          {sources.map((s) => (
+            <div class="cov-row">
+              <div class="cov-name">{s.name}<span class="cov-note">{s.note}</span></div>
+              <div class="cov-track"><div class="cov-fill" style={`width:${(100 * s.n) / total}%;background:${s.color}`}></div></div>
+              <div class="cov-val">{s.pend ? '—' : `${s.n}/${total}`}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="cov-card">
+        <h3 class="cov-h">Citas: OpenAlex vs Google Scholar</h3>
+        <p class="cov-sub">Los {comparison.length} académicos con perfil en ambas bases. Scholar indexa más
+          fuentes (libros, actas, tesis), por eso reporta cifras mayores.</p>
+        <div class="legend sm cov-legend">
+          <span><i style="background:var(--cyg)"></i>OpenAlex</span>
+          <span><i style="background:var(--mfc)"></i>Google Scholar</span>
+        </div>
+        <div class="dbars">
+          {comparison.map((c: any) => (
+            <div class="dbar-row">
+              <div class="dbar-name" title={c.nombre}>{c.nombre.split(' ').slice(-2).join(' ')}</div>
+              <div class="dbar-set">
+                <div class="dbar oa" style={`width:${(100 * c.oa_cit) / maxCit}%`}></div>
+                <div class="dbar gs" style={`width:${(100 * c.gs_cit) / maxCit}%`}></div>
+              </div>
+              <div class="dbar-vals"><b>{nf.format(c.gs_cit)}</b><span>/ {nf.format(c.oa_cit)}</span></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cov-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:20px}
+  @media(max-width:820px){.cov-grid{grid-template-columns:1fr}}
+  .cov-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:20px 22px}
+  .cov-h{font-size:16px;margin-bottom:4px}
+  .cov-sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .cov-list{display:flex;flex-direction:column;gap:16px}
+  .cov-row{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:12px}
+  .cov-name{font-size:13.5px;font-weight:600;display:flex;flex-direction:column}
+  .cov-note{font-weight:400;font-size:11px;color:var(--faint);margin-top:1px}
+  .cov-track{height:10px;background:var(--line2);border-radius:6px;overflow:hidden}
+  .cov-fill{height:100%;border-radius:6px}
+  .cov-val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;min-width:44px;text-align:right}
+  .legend.sm{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+  .legend.sm i{width:12px;height:3px;border-radius:2px;display:inline-block;margin-right:6px}
+  .cov-legend{margin-bottom:12px}
+  .dbars{display:flex;flex-direction:column;gap:9px;max-height:340px;overflow-y:auto;padding-right:4px}
+  .dbar-row{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:10px}
+  .dbar-name{font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbar-set{display:flex;flex-direction:column;gap:2px}
+  .dbar{height:6px;border-radius:3px;min-width:2px}
+  .dbar.oa{background:var(--cyg)}
+  .dbar.gs{background:var(--mfc)}
+  .dbar-vals{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;text-align:right;white-space:nowrap}
+  .dbar-vals b{color:var(--mfc)}
+  .dbar-vals span{color:var(--faint);margin-left:2px}
+  @media(max-width:520px){
+    .cov-row{grid-template-columns:120px 1fr auto}
+    .dbar-row{grid-template-columns:88px 1fr auto}
+  }
+</style>

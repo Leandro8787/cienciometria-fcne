@@ -1,0 +1,29 @@
+---
+const { topics_cyg, topics_mfc } = Astro.props;
+const cards = [
+  { t: topics_cyg, name: 'Ciencias y Geografía', v: 'var(--cyg)' },
+  { t: topics_mfc, name: 'Matemática, Física y Computación', v: 'var(--mfc)' },
+];
+---
+<section id="top">
+  <div class="wrap">
+    <div class="sec-label">Áreas temáticas dominantes</div>
+    <div class="topic-grid">
+      {cards.map((x) => {
+        const max = Math.max(...x.t.map((a: any[]) => a[1]), 1);
+        return (
+          <div class="tcard" style={`--dc:${x.v}`}>
+            <h3><span class="dot"></span>{x.name}</h3>
+            {x.t.map(([name, n]: [string, number]) => (
+              <div class="trow">
+                <span class="tn">{name}</span>
+                <span class="tt"><span class="tf" style={`width:${(100 * n) / max}%;background:${x.v}`}></span></span>
+                <span class="tv num">{n}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

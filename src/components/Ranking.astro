@@ -1,0 +1,84 @@
+---
+const { people_cyg, people_mfc, tentativos } = Astro.props;
+const nf = new Intl.NumberFormat('es-CL');
+const tent = new Set(tentativos);
+
+function maxW(people: any[]) { return Math.max(...people.map((p) => p.w), 1); }
+
+const tables = [
+  { id: 'A', people: people_cyg, cls: 'cyg', dc: 'var(--cyg)' },
+  { id: 'B', people: people_mfc, cls: 'mfc', dc: 'var(--mfc)' },
+];
+---
+<section id="rank">
+  <div class="wrap">
+    <div class="sec-label">Ranking de académicos</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabA" aria-selected="true" aria-controls="tblA">Ciencias y Geografía</button>
+      <button class="tab" role="tab" id="tabB" aria-selected="false" aria-controls="tblB">Matemática, Física y Computación</button>
+    </div>
+
+    {tables.map((t) => {
+      const mw = maxW(t.people);
+      return (
+        <div class="tbl-wrap" id={`tbl${t.id}`} hidden={t.id === 'B'} style={`--dc:${t.dc}`}>
+          <table>
+            <thead><tr>
+              <th></th><th>Académico/a</th><th class="r">Obras 15–26</th>
+              <th class="r">Citas</th><th class="r">h</th><th class="r">i10</th>
+            </tr></thead>
+            <tbody>
+              {t.people.map((p: any, i: number) => (
+                !p.indexado ? (
+                  <tr class="noidx">
+                    <td class="rank">{i + 1}</td>
+                    <td class="who"><div class="name">{p.nombre}</div><div class="grado">{p.grado}</div></td>
+                    <td colspan="4" class="topic" data-label="Estado">Sin producción indexada en OpenAlex</td>
+                  </tr>
+                ) : (
+                  <tr>
+                    <td class="rank">{i + 1}</td>
+                    <td class="who">
+                      <div class="name">
+                        {p.openalex
+                          ? <a href={`https://openalex.org/${p.openalex.split('/').pop()}`} target="_blank" rel="noopener">{p.nombre}</a>
+                          : p.nombre}
+                        {tent.has(p.nombre) && (
+                          <span class="tent" title="Emparejamiento tentativo: identidad probable pero no confirmada por homonimia.">tentativo</span>
+                        )}
+                      </div>
+                      <div class="grado">{p.grado}{p.orcid && <> · ORCID <a href={`https://orcid.org/${p.orcid}`} target="_blank" rel="noopener">{p.orcid}</a></>}</div>
+                      <div class="topic">{p.topic}</div>
+                    </td>
+                    <td class="r" data-label="Obras 15–26">
+                      <div class="bar">
+                        <span class="lbl">{p.w}</span>
+                        <div class="track"><div class="fill" style={`width:${Math.max(3, (100 * p.w) / mw)}%;background:${t.dc}`}></div></div>
+                      </div>
+                    </td>
+                    <td class="r metric" data-label="Citas">{nf.format(p.c)}</td>
+                    <td class="r metric" data-label="h-index">{p.h}</td>
+                    <td class="r metric" data-label="i10">{p.i10}</td>
+                  </tr>
+                )
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  const tabA = document.getElementById('tabA')!, tabB = document.getElementById('tabB')!;
+  const tblA = document.getElementById('tblA')!, tblB = document.getElementById('tblB')!;
+  function select(which: 'A' | 'B') {
+    const a = which === 'A';
+    tabA.setAttribute('aria-selected', String(a));
+    tabB.setAttribute('aria-selected', String(!a));
+    tblA.hidden = !a; tblB.hidden = a;
+  }
+  tabA.addEventListener('click', () => select('A'));
+  tabB.addEventListener('click', () => select('B'));
+</script>

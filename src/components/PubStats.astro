@@ -1,0 +1,85 @@
+---
+import NET from '../data/network.json';
+const py = NET.stats.pub_year;
+const tipos = NET.stats.tipos;
+const maxTotal = Math.max(...py.map((r: any) => r.total), 1);
+const totalPubs = tipos.reduce((a: number, [, n]: [string, number]) => a + n, 0);
+const maxTipo = Math.max(...tipos.map(([, n]: [string, number]) => n), 1);
+---
+<section id="pub">
+  <div class="wrap">
+    <div class="sec-label">Acceso abierto y tipos de publicación</div>
+    <div class="pub-grid">
+      <div class="pub-card">
+        <h3 class="pb-h">Acceso abierto por año</h3>
+        <p class="pb-sub">Cada barra es la producción del año; la porción coloreada es de acceso abierto.
+          La cifra superior es el <b>% OA</b>.</p>
+        <div class="oabars">
+          {py.map((r: any) => {
+            const pct = r.total ? Math.round((100 * r.oa) / r.total) : 0;
+            const oaFrac = r.total ? r.oa / r.total : 0;
+            return (
+              <div class="oaband">
+                <div class="oapct">{r.total ? pct + '%' : ''}</div>
+                <div class="oabar-area">
+                  <div class="oabar" style={`height:${(100 * r.total) / maxTotal}%`}>
+                    <div class="oaseg closed" style={`flex:${1 - oaFrac}`}></div>
+                    <div class="oaseg open" style={`flex:${oaFrac}`}></div>
+                  </div>
+                </div>
+                <div class="oayr">'{String(r.year).slice(2)}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div class="legend sm oalegend">
+          <span><i style="background:var(--cyg)"></i>Acceso abierto</span>
+          <span><i style="background:var(--line)"></i>Cerrado / restringido</span>
+        </div>
+      </div>
+
+      <div class="pub-card">
+        <h3 class="pb-h">Tipos de publicación</h3>
+        <p class="pb-sub">Distribución de las {totalPubs} obras 2015–2026 por tipo de documento.</p>
+        <div class="types">
+          {tipos.map(([t, n]: [string, number]) => (
+            <div class="ty-row">
+              <span class="ty-name">{t}</span>
+              <span class="ty-track"><span class="ty-fill" style={`width:${(100 * n) / maxTipo}%`}></span></span>
+              <span class="ty-val">{n}<span class="ty-pct">{Math.round((100 * n) / totalPubs)}%</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pub-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+  @media(max-width:820px){.pub-grid{grid-template-columns:1fr}}
+  .pub-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px 22px}
+  .pb-h{font-size:16px;margin-bottom:4px}
+  .pb-sub{color:var(--muted);font-size:12.5px;margin:0 0 18px}
+  .pb-sub b{color:var(--ink)}
+  .oabars{display:flex;align-items:flex-end;gap:6px;height:200px}
+  .oaband{flex:1;display:flex;flex-direction:column;height:100%}
+  .oapct{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:600;
+    text-align:center;height:16px;color:var(--cyg)}
+  .oabar-area{flex:1;display:flex;align-items:flex-end}
+  .oabar{width:100%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:2px}
+  .oaseg{min-height:0}
+  .oaseg.open{background:var(--cyg)}
+  .oaseg.closed{background:var(--line)}
+  .oayr{font-family:var(--mono);font-size:10px;color:var(--faint);text-align:center;margin-top:7px}
+  .legend.sm{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
+  .legend.sm i{width:12px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+  .types{display:flex;flex-direction:column;gap:10px}
+  .ty-row{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:12px;font-size:13px}
+  .ty-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .ty-track{height:9px;background:var(--line2);border-radius:5px;overflow:hidden}
+  .ty-fill{height:100%;background:var(--mfc);border-radius:5px;display:block}
+  .ty-val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;text-align:right;white-space:nowrap}
+  .ty-pct{color:var(--faint);font-weight:400;font-size:11px;margin-left:6px}
+  @media(max-width:520px){.ty-row{grid-template-columns:96px 1fr auto}}
+</style>

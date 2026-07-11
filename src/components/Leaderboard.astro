@@ -1,0 +1,78 @@
+---
+const { people } = Astro.props;
+const nf = new Intl.NumberFormat('es-CL');
+const idx = people.filter((p: any) => p.indexado);
+const DVAR: Record<string, string> = { cyg: 'var(--cyg)', mfc: 'var(--mfc)' };
+
+const top = (key: string) => [...idx].sort((a: any, b: any) => (b[key] - a[key]) || (b.c - a.c)).slice(0, 10);
+const lists = [
+  { id: 'c', label: 'Citas', big: (p: any) => nf.format(p.c), sec: (p: any) => `${p.w} obras · h ${p.h}`, data: top('c') },
+  { id: 'w', label: 'Obras', big: (p: any) => String(p.w), sec: (p: any) => `${nf.format(p.c)} citas · h ${p.h}`, data: top('w') },
+  { id: 'h', label: 'h-index', big: (p: any) => String(p.h), sec: (p: any) => `${p.w} obras · ${nf.format(p.c)} citas`, data: top('h') },
+];
+---
+<section id="lb">
+  <div class="wrap">
+    <div class="sec-label">Destacados</div>
+    <div class="lb-head">
+      <p class="lb-intro">Los diez perfiles con mayor impacto según la métrica elegida. Haz clic en una tarjeta para ver su ficha.</p>
+      <div class="segmented" role="group" aria-label="Métrica del ranking">
+        {lists.map((l, i) => (
+          <button data-metric={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.label}</button>
+        ))}
+      </div>
+    </div>
+
+    {lists.map((l, i) => (
+      <div class="lb-grid" data-metric={l.id} hidden={i !== 0}>
+        {l.data.map((p: any, r: number) => (
+          <article class="lb-card" data-name={encodeURIComponent(p.nombre)} tabindex="0" style={`--dc:${DVAR[p.depto]}`}>
+            <div class="lb-rank">{r + 1}</div>
+            <div class="lb-info">
+              <div class="lb-name"><span class="lb-dot"></span>{p.nombre}</div>
+              <div class="lb-sec">{l.sec(p)}</div>
+            </div>
+            <div class="lb-big">{l.big(p)}</div>
+          </article>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const btns = document.querySelectorAll('#lb .segmented [data-metric]');
+  const grids = document.querySelectorAll('#lb .lb-grid');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const m = (b as HTMLElement).dataset.metric;
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    grids.forEach((g) => ((g as HTMLElement).hidden = (g as HTMLElement).dataset.metric !== m));
+  }));
+  function open(el: HTMLElement) {
+    const n = el.dataset.name; if (n && (window as any).__openDetail) (window as any).__openDetail(decodeURIComponent(n));
+  }
+  document.querySelectorAll('#lb .lb-card').forEach((c) => {
+    c.addEventListener('click', () => open(c as HTMLElement));
+    c.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') open(c as HTMLElement); });
+  });
+</script>
+
+<style>
+  .lb-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .lb-intro{color:var(--muted);font-size:13.5px;margin:0;max-width:60ch}
+  .lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .lb-grid[hidden]{display:none}
+  .lb-card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-left:3px solid var(--dc);border-radius:12px;padding:13px 16px;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .12s ease,border-color .12s ease}
+  .lb-card:hover{transform:translateY(-2px)}
+  .lb-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .lb-rank{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;
+    color:var(--faint);width:22px;flex:0 0 auto;text-align:center}
+  .lb-info{flex:1;min-width:0}
+  .lb-name{font-weight:600;font-size:13.5px;line-height:1.25;display:flex;align-items:baseline;gap:8px}
+  .lb-dot{width:8px;height:8px;border-radius:2px;background:var(--dc);flex:0 0 auto;transform:translateY(1px)}
+  .lb-sec{color:var(--faint);font-size:11.5px;margin-top:3px;font-family:var(--mono)}
+  .lb-big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:24px;font-weight:600;
+    letter-spacing:-.03em;color:var(--dc);flex:0 0 auto}
+</style>

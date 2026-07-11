@@ -1,0 +1,76 @@
+---
+const { comparison, gs_stats } = Astro.props;
+const nf = new Intl.NumberFormat('es-CL');
+const maxGs = Math.max(...comparison.map((c: any) => c.gs_cit), 1);
+---
+<section id="fuentes">
+  <div class="wrap">
+    <div class="sec-label">Cruce de fuentes · OpenAlex vs Google Scholar</div>
+    <p class="cmp-intro">
+      Google Scholar indexa un universo más amplio (libros, capítulos, actas, tesis), por lo que
+      normalmente reporta más citas y un h-index mayor que OpenAlex. Se localizaron
+      <b>{gs_stats.con_gs} perfiles</b> de Google Scholar verificados por afiliación e intereses;
+      juntos suman <b>{nf.format(gs_stats.gs_cit_total)} citas</b>. La tabla contrasta ambas fuentes
+      para esos investigadores.
+    </p>
+    <div class="tbl-wrap">
+      <table class="cmp">
+        <thead><tr>
+          <th>Académico/a</th>
+          <th class="r" colspan="2">Citas</th>
+          <th class="r" colspan="2">h-index</th>
+          <th class="r">i10 (GS)</th>
+        </tr>
+        <tr class="sub2">
+          <th></th>
+          <th class="r oa">OpenAlex</th><th class="r gs">Scholar</th>
+          <th class="r oa">OpenAlex</th><th class="r gs">Scholar</th>
+          <th class="r"></th>
+        </tr></thead>
+        <tbody>
+          {comparison.map((c: any) => {
+            const dc = c.departamento === 'Ciencias y Geografia' ? 'var(--cyg)' : 'var(--mfc)';
+            const delta = c.gs_cit - c.oa_cit;
+            return (
+              <tr>
+                <td class="who">
+                  <div class="name"><span class="ddot" style={`background:${dc}`}></span>{c.nombre}</div>
+                </td>
+                <td class="r metric oa" data-label="Citas OpenAlex">{nf.format(c.oa_cit)}</td>
+                <td class="r gscell" data-label="Citas Scholar">
+                  <div class="gsbar"><span class="gslbl">{nf.format(c.gs_cit)}</span>
+                    <div class="gstrack"><div class="gsfill" style={`width:${(100 * c.gs_cit) / maxGs}%`}></div></div>
+                  </div>
+                </td>
+                <td class="r metric oa" data-label="h OpenAlex">{c.oa_h}</td>
+                <td class="r metric gs" data-label="h Scholar">{c.gs_h}</td>
+                <td class="r metric" data-label="i10 Scholar">{c.gs_i10}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">
+      La diferencia no es un error: refleja la distinta cobertura de cada base. Para indicadores
+      formales y reproducibles conviene citar OpenAlex (o Scopus/WoS); Google Scholar sirve como
+      cota superior del impacto. Los académicos sin perfil de Google Scholar localizable no aparecen aquí.
+    </p>
+  </div>
+</section>
+
+<style>
+  .cmp-intro, .cmp-note { color: var(--muted); font-size: 14px; max-width: 74ch; }
+  .cmp-intro { margin: 0 0 18px; }
+  .cmp-intro b, .cmp-note b { color: var(--ink); }
+  .cmp-note { margin: 14px 0 0; font-size: 12.5px; }
+  table.cmp thead th.oa { color: var(--cyg); }
+  table.cmp thead th.gs { color: var(--mfc); }
+  table.cmp tr.sub2 th { font-size: 10px; padding-top: 0; border-bottom: 1px solid var(--line); }
+  table.cmp td.oa { color: var(--muted); }
+  .ddot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+  .gsbar { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 130px; }
+  .gslbl { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12.5px; }
+  .gstrack { width: 100%; height: 6px; background: var(--line2); border-radius: 4px; overflow: hidden; }
+  .gsfill { height: 100%; background: var(--mfc); border-radius: 4px; }
+</style>

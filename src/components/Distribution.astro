@@ -1,0 +1,108 @@
+---
+const { people } = Astro.props;
+const idx = people.filter((p: any) => p.indexado);
+
+const bands = [
+  { label: '0', lo: 0, hi: 0 },
+  { label: '1–2', lo: 1, hi: 2 },
+  { label: '3–5', lo: 3, hi: 5 },
+  { label: '6–10', lo: 6, hi: 10 },
+  { label: '11–20', lo: 11, hi: 20 },
+  { label: '21+', lo: 21, hi: 999 },
+];
+const dist = bands.map((b) => ({
+  label: b.label,
+  cyg: idx.filter((p: any) => p.depto === 'cyg' && p.h >= b.lo && p.h <= b.hi).length,
+  mfc: idx.filter((p: any) => p.depto === 'mfc' && p.h >= b.lo && p.h <= b.hi).length,
+}));
+const maxBand = Math.max(...dist.map((d) => d.cyg + d.mfc), 1);
+
+function conc(key: string) {
+  const vals = idx.map((p: any) => p[key]).sort((a: number, b: number) => b - a);
+  const total = vals.reduce((a: number, b: number) => a + b, 0);
+  const top20n = Math.max(1, Math.round(vals.length * 0.2));
+  const top20 = vals.slice(0, top20n).reduce((a: number, b: number) => a + b, 0);
+  return { pct: total ? Math.round((100 * top20) / total) : 0, top20n, n: vals.length };
+}
+const cw = conc('w');
+const cc = conc('c');
+---
+<section id="dist">
+  <div class="wrap">
+    <div class="sec-label">Distribución y concentración</div>
+    <div class="dist-grid">
+      <div class="dist-card">
+        <h3 class="dc-h">Distribución del h-index</h3>
+        <p class="dc-sub">Académicos con producción indexada ({idx.length}), agrupados por banda de h-index.</p>
+        <div class="hist" role="img" aria-label="Histograma de h-index por departamento">
+          {dist.map((d) => (
+            <div class="hband">
+              <div class="hcount">{d.cyg + d.mfc || ''}</div>
+              <div class="hbar-area">
+                <div class="hbar" style={`height:${(100 * (d.cyg + d.mfc)) / maxBand}%`}>
+                  {d.mfc > 0 && <div class="hseg" style={`flex:${d.mfc};background:var(--mfc)`}></div>}
+                  {d.cyg > 0 && <div class="hseg" style={`flex:${d.cyg};background:var(--cyg)`}></div>}
+                </div>
+              </div>
+              <div class="hlabel">{d.label}</div>
+            </div>
+          ))}
+        </div>
+        <div class="legend sm">
+          <span><i style="background:var(--cyg)"></i>Cs. y Geografía</span>
+          <span><i style="background:var(--mfc)"></i>Mat. Física Comp.</span>
+        </div>
+      </div>
+
+      <div class="dist-card">
+        <h3 class="dc-h">Concentración de la producción</h3>
+        <p class="dc-sub">Cuánto del total aporta el quintil más productivo (regla 80/20).</p>
+        <div class="conc">
+          <div class="conc-row">
+            <div class="conc-lead">El <b>20%</b> más productivo ({cw.top20n} de {cw.n}) concentra</div>
+            <div class="conc-big" style="color:var(--cyg)">{cw.pct}%</div>
+            <div class="conc-lead">de las <b>obras</b> 2015–2026</div>
+            <div class="conc-bar"><div class="conc-fill" style={`width:${cw.pct}%;background:var(--cyg)`}></div></div>
+          </div>
+          <div class="conc-row">
+            <div class="conc-lead">y concentra</div>
+            <div class="conc-big" style="color:var(--mfc)">{cc.pct}%</div>
+            <div class="conc-lead">de las <b>citas</b></div>
+            <div class="conc-bar"><div class="conc-fill" style={`width:${cc.pct}%;background:var(--mfc)`}></div></div>
+          </div>
+        </div>
+        <p class="conc-note">Una concentración alta (bien por encima del 80%) indica que el impacto de la
+          facultad descansa en un núcleo reducido de investigadores; útil para decisiones de fomento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dist-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+  @media(max-width:760px){.dist-grid{grid-template-columns:1fr}}
+  .dist-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:20px 22px}
+  .dc-h{font-size:16px;margin-bottom:4px}
+  .dc-sub{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .hist{display:flex;align-items:flex-end;gap:10px;height:190px}
+  .hband{flex:1;display:flex;flex-direction:column;height:100%}
+  .hcount{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;
+    text-align:center;height:18px;color:var(--muted)}
+  .hbar-area{flex:1;display:flex;align-items:flex-end}
+  .hbar{width:100%;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px}
+  .hseg{min-height:2px}
+  .hlabel{font-family:var(--mono);font-size:11px;color:var(--faint);text-align:center;margin-top:8px}
+  .legend.sm{margin-top:14px;font-size:12px}
+  .legend.sm i{width:12px;height:3px;border-radius:2px;display:inline-block}
+
+  .conc{display:flex;flex-direction:column;gap:18px;margin-top:4px}
+  .conc-row{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px 12px}
+  .conc-lead{color:var(--muted);font-size:13.5px}
+  .conc-lead b{color:var(--ink)}
+  .conc-big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:34px;font-weight:600;
+    line-height:1;letter-spacing:-.03em}
+  .conc-bar{grid-column:1/-1;height:8px;background:var(--line2);border-radius:5px;overflow:hidden;margin-top:2px}
+  .conc-fill{height:100%;border-radius:5px}
+  .conc-note{color:var(--faint);font-size:12px;margin:18px 0 0;line-height:1.5}
+</style>

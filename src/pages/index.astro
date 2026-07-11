@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import KpiStrip from '../components/KpiStrip.astro';
+import DeptPanels from '../components/DeptPanels.astro';
+import TrendChart from '../components/TrendChart.astro';
+import Distribution from '../components/Distribution.astro';
+import Scatter from '../components/Scatter.astro';
+import Leaderboard from '../components/Leaderboard.astro';
+import Explorer from '../components/Explorer.astro';
+import Coverage from '../components/Coverage.astro';
+import Network from '../components/Network.astro';
+import WorldMap from '../components/WorldMap.astro';
+import PubStats from '../components/PubStats.astro';
+import SourceCompare from '../components/SourceCompare.astro';
+import Topics from '../components/Topics.astro';
+import Notes from '../components/Notes.astro';
+import D from '../data/cienciometria.json';
+import NET from '../data/network.json';
+
+const people = [...D.people_cyg, ...D.people_mfc];
+---
+<Base title="Cienciometría FCNE · UPLA">
+  <Header />
+  <main>
+    <KpiStrip fac={D.fac} />
+    <DeptPanels cyg={D.cyg} mfc={D.mfc} />
+    <Distribution people={people} />
+    <TrendChart years={D.years} cyg={D.cyg} mfc={D.mfc} />
+    <Scatter people={people} />
+    <Leaderboard people={people} />
+    <Explorer people={people} years={D.years} tentativos={D.tentativos} collabs={NET.collabs} />
+    <Coverage people={people} comparison={D.comparison} />
+    <Network />
+    <WorldMap />
+    <PubStats />
+    <SourceCompare comparison={D.comparison} gs_stats={D.gs_stats} />
+    <Topics topics_cyg={D.topics_cyg} topics_mfc={D.topics_mfc} />
+    <Notes />
+  </main>
+</Base>

@@ -1,0 +1,383 @@
+---
+const { people, years, tentativos = [], collabs = {} } = Astro.props;
+const payload = { people, years, tentativos, collabs };
+---
+<section id="rank">
+  <div class="wrap">
+    <div class="sec-label">Explorador de académicos</div>
+
+    <div class="ex-controls">
+      <div class="ex-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+        <input id="ex-q" type="search" placeholder="Buscar por nombre o tema…" autocomplete="off" aria-label="Buscar académico" />
+      </div>
+      <div class="segmented" role="group" aria-label="Departamento">
+        <button data-dept="all" aria-pressed="true">Todos</button>
+        <button data-dept="cyg" aria-pressed="false">Cs. y Geografía</button>
+        <button data-dept="mfc" aria-pressed="false">Mat. Física Comp.</button>
+      </div>
+      <label class="ex-check"><input id="ex-idx" type="checkbox" /> Solo con producción indexada</label>
+      <button class="ex-csv" id="ex-csv" title="Descargar la vista actual en CSV">⤓ CSV</button>
+    </div>
+
+    <p class="ex-count" id="ex-count"></p>
+
+    <div class="tbl-wrap">
+      <table id="ex-table">
+        <thead><tr>
+          <th></th>
+          <th data-sort="nombre" class="sortable">Académico/a</th>
+          <th data-sort="w" class="r sortable">Obras 15–26</th>
+          <th data-sort="c" class="r sortable">Citas OA</th>
+          <th data-sort="h" class="r sortable">h</th>
+          <th data-sort="i10" class="r sortable">i10</th>
+          <th data-sort="gsc" class="r sortable">Citas GS</th>
+        </tr></thead>
+        <tbody id="ex-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Ficha (drawer) -->
+  <div class="drawer-backdrop" id="ex-backdrop" hidden></div>
+  <aside class="drawer" id="ex-drawer" hidden aria-label="Ficha de académico" role="dialog" aria-modal="true">
+    <button class="drawer-close" id="ex-close" aria-label="Cerrar">✕</button>
+    <div id="ex-detail"></div>
+  </aside>
+</section>
+
+<script type="application/json" id="people-data" set:html={JSON.stringify(payload)}></script>
+
+<script>
+  const D = JSON.parse(document.getElementById('people-data')!.textContent || '{}');
+  const nf = new Intl.NumberFormat('es-CL');
+  const YEARS: number[] = D.years;
+  const DEPT_NAME: Record<string, string> = { cyg: 'Ciencias y Geografía', mfc: 'Matemática, Física y Computación' };
+  const DEPT_VAR: Record<string, string> = { cyg: 'var(--cyg)', mfc: 'var(--mfc)' };
+  const TENT = new Set<string>(D.tentativos || []);
+
+  const state = { dept: 'all', q: '', sortKey: 'w', sortDir: -1, onlyIdx: false };
+  const strip = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+  function gsc(p: any) { return p.gs ? p.gs.cit : -1; }
+  function val(p: any, k: string) {
+    if (k === 'nombre') return strip(p.nombre);
+    if (k === 'gsc') return gsc(p);
+    return p[k] ?? 0;
+  }
+
+  function filtered() {
+    const q = strip(state.q);
+    let list = D.people.filter((p: any) => {
+      if (state.dept !== 'all' && p.depto !== state.dept) return false;
+      if (state.onlyIdx && !p.indexado) return false;
+      if (q && !(strip(p.nombre).includes(q) || strip(p.topic || '').includes(q))) return false;
+      return true;
+    });
+    const k = state.sortKey, dir = state.sortDir;
+    list.sort((a: any, b: any) => {
+      const va = val(a, k), vb = val(b, k);
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return strip(a.nombre) < strip(b.nombre) ? -1 : 1;
+    });
+    return list;
+  }
+
+  const maxW = Math.max(...D.people.map((p: any) => p.w), 1);
+
+  function rowHtml(p: any, rank: number) {
+    const dc = DEPT_VAR[p.depto];
+    const tent = TENT.has(p.nombre) ? ` <span class="tent" title="Emparejamiento tentativo por homonimia">tentativo</span>` : '';
+    if (!p.indexado) {
+      return `<tr data-name="${encodeURIComponent(p.nombre)}" tabindex="0">
+        <td class="rank">${rank}</td>
+        <td class="who"><div class="name">${p.nombre}</div><div class="grado">${p.grado}</div></td>
+        <td colspan="5" class="topic" data-label="Estado">Sin producción indexada en OpenAlex</td></tr>`;
+    }
+    return `<tr data-name="${encodeURIComponent(p.nombre)}" tabindex="0">
+      <td class="rank">${rank}</td>
+      <td class="who"><div class="name">${p.nombre}${tent}</div>
+        <div class="grado">${p.grado}</div><div class="topic">${p.topic}</div></td>
+      <td class="r" data-label="Obras 15–26"><div class="bar"><span class="lbl">${p.w}</span>
+        <div class="track"><div class="fill" style="width:${Math.max(3, 100 * p.w / maxW)}%;background:${dc}"></div></div></div></td>
+      <td class="r metric" data-label="Citas OA">${nf.format(p.c)}</td>
+      <td class="r metric" data-label="h-index">${p.h}</td>
+      <td class="r metric" data-label="i10">${p.i10}</td>
+      <td class="r metric" data-label="Citas GS" style="color:${p.gs ? 'var(--mfc)' : 'var(--faint)'}">${p.gs ? nf.format(p.gs.cit) : '—'}</td></tr>`;
+  }
+  function groupHeader(depto: string, n: number) {
+    return `<tr class="grp"><td class="grp-cell" colspan="7">
+      <span class="grp-dot" style="background:${DEPT_VAR[depto]}"></span>${DEPT_NAME[depto]}
+      <span class="grp-n">${n} académico${n === 1 ? '' : 's'}</span></td></tr>`;
+  }
+
+  function render() {
+    const list = filtered();
+    const body = document.getElementById('ex-body')!;
+    if (state.dept === 'all') {
+      let html = '';
+      for (const dep of ['cyg', 'mfc']) {
+        const g = list.filter((p: any) => p.depto === dep);
+        if (!g.length) continue;
+        html += groupHeader(dep, g.length) + g.map((p: any, i: number) => rowHtml(p, i + 1)).join('');
+      }
+      body.innerHTML = html || `<tr><td colspan="7" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
+    } else {
+      body.innerHTML = list.length
+        ? list.map((p: any, i: number) => rowHtml(p, i + 1)).join('')
+        : `<tr><td colspan="7" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
+    }
+    document.getElementById('ex-count')!.textContent =
+      `${list.length} académico${list.length === 1 ? '' : 's'}` +
+      (state.dept === 'all' ? '' : ` · ${DEPT_NAME[state.dept]}`);
+    // sort indicators
+    document.querySelectorAll('#ex-table th.sortable').forEach((th) => {
+      const el = th as HTMLElement;
+      el.classList.toggle('sorted', el.dataset.sort === state.sortKey);
+      el.dataset.dir = el.dataset.sort === state.sortKey ? (state.sortDir < 0 ? 'desc' : 'asc') : '';
+    });
+  }
+
+  // ---- interactions ----
+  document.getElementById('ex-q')!.addEventListener('input', (e) => {
+    state.q = (e.target as HTMLInputElement).value; render();
+  });
+  document.querySelectorAll('.segmented [data-dept]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.dept = (b as HTMLElement).dataset.dept!;
+      document.querySelectorAll('.segmented [data-dept]').forEach((x) =>
+        x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    });
+  });
+  document.getElementById('ex-idx')!.addEventListener('change', (e) => {
+    state.onlyIdx = (e.target as HTMLInputElement).checked; render();
+  });
+  document.querySelectorAll('#ex-table th.sortable').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = (th as HTMLElement).dataset.sort!;
+      if (state.sortKey === k) state.sortDir *= -1;
+      else { state.sortKey = k; state.sortDir = k === 'nombre' ? 1 : -1; }
+      render();
+    });
+  });
+
+  // ---- detail drawer ----
+  const byName: Record<string, any> = {};
+  D.people.forEach((p: any) => (byName[p.nombre] = p));
+
+  function miniChart(p: any) {
+    const w = 280, h = 84, padB = 16, padT = 6;
+    const maxv = Math.max(...p.wyear, 1);
+    const bw = w / YEARS.length;
+    let bars = '';
+    p.wyear.forEach((v: number, i: number) => {
+      const bh = (h - padB - padT) * (v / maxv);
+      const x = i * bw + 2, y = h - padB - bh;
+      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${DEPT_VAR[p.depto]}"></rect>`;
+      if (i % 2 === 0) bars += `<text x="${(x + (bw - 4) / 2).toFixed(1)}" y="${h - 4}" font-size="8" text-anchor="middle" fill="var(--faint)" font-family="var(--mono)">'${String(YEARS[i]).slice(2)}</text>`;
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Obras por año">${bars}</svg>`;
+  }
+
+  function openDetail(name: string) {
+    const p = byName[name]; if (!p) return;
+    const dc = DEPT_VAR[p.depto];
+    const tent = TENT.has(p.nombre) ? `<span class="badge tentb">Match tentativo</span>` : '';
+    const noidx = !p.indexado ? `<span class="badge noidxb">Sin producción indexada</span>` : '';
+    const oaMetrics = p.indexado ? `
+      <div class="src-block"><div class="src-h" style="color:var(--cyg)">OpenAlex · 2015–2026</div>
+        <div class="mgrid">
+          <div><b>${nf.format(p.w)}</b><span>obras</span></div>
+          <div><b>${nf.format(p.c)}</b><span>citas</span></div>
+          <div><b>${p.h}</b><span>h-index*</span></div>
+          <div><b>${p.i10}</b><span>i10*</span></div>
+        </div></div>` : '';
+    const gsMetrics = p.gs ? `
+      <div class="src-block"><div class="src-h" style="color:var(--mfc)">Google Scholar</div>
+        <div class="mgrid">
+          <div><b>${nf.format(p.gs.cit)}</b><span>citas</span></div>
+          <div><b>${p.gs.h}</b><span>h-index</span></div>
+          <div><b>${p.gs.i10}</b><span>i10</span></div>
+          ${p.gs.cit_r != null ? `<div><b>${nf.format(p.gs.cit_r)}</b><span>citas ≥2021</span></div>` : ''}
+        </div></div>` : '';
+    const links: string[] = [];
+    if (p.openalex) links.push(`<a href="https://openalex.org/${p.openalex}" target="_blank" rel="noopener">OpenAlex ↗</a>`);
+    if (p.orcid) links.push(`<a href="https://orcid.org/${p.orcid}" target="_blank" rel="noopener">ORCID ↗</a>`);
+    if (p.gs && p.gs.user) links.push(`<a href="https://scholar.google.com/citations?user=${p.gs.user}" target="_blank" rel="noopener">Scholar ↗</a>`);
+    const topics = (p.topics && p.topics.length)
+      ? `<div class="d-sec"><div class="d-sec-h">Áreas temáticas</div><div class="chips">${p.topics.slice(0, 6).map((t: string) => `<span class="chip">${t}</span>`).join('')}</div></div>` : '';
+    const chart = p.indexado ? `<div class="d-sec"><div class="d-sec-h">Obras por año</div>${miniChart(p)}</div>` : '';
+    const cols = (D.collabs && D.collabs[p.nombre]) || [];
+    const collabHtml = p.indexado ? `<div class="d-sec"><div class="d-sec-h">Coautorías internas (${cols.length})</div>` +
+      (cols.length
+        ? `<div class="d-collabs">${cols.map((c: any) => `<button class="d-collab" data-go="${encodeURIComponent(c.name)}">${c.name}<span>${c.papers}</span></button>`).join('')}</div>`
+        : `<p class="d-empty">Sin coautorías con otros académicos de la facultad (publica con equipos externos).</p>`)
+      + `</div>` : '';
+
+    document.getElementById('ex-detail')!.innerHTML = `
+      <div class="d-head" style="border-color:${dc}">
+        <div class="d-dot" style="background:${dc}"></div>
+        <div><h3 class="d-name">${p.nombre}</h3>
+        <div class="d-grado">${p.grado} · ${DEPT_NAME[p.depto]}</div></div>
+      </div>
+      <div class="d-badges">${tent}${noidx}</div>
+      <div class="src-wrap">${oaMetrics}${gsMetrics}</div>
+      ${chart}${collabHtml}${topics}
+      ${links.length ? `<div class="d-sec"><div class="d-sec-h">Perfiles</div><div class="d-links">${links.join('')}</div></div>` : ''}
+      <p class="d-foot">* h-index e i10 de OpenAlex son acumulados (toda la trayectoria); obras y citas se acotan a 2015–2026.</p>`;
+    document.getElementById('ex-backdrop')!.hidden = false;
+    document.getElementById('ex-drawer')!.hidden = false;
+    requestAnimationFrame(() => document.getElementById('ex-drawer')!.classList.add('open'));
+    document.getElementById('ex-close')!.focus();
+  }
+  function closeDetail() {
+    const dr = document.getElementById('ex-drawer')!;
+    dr.classList.remove('open');
+    setTimeout(() => { dr.hidden = true; document.getElementById('ex-backdrop')!.hidden = true; }, 220);
+  }
+  document.getElementById('ex-body')!.addEventListener('click', (e) => {
+    const tr = (e.target as HTMLElement).closest('tr') as HTMLElement | null;
+    if (tr && tr.dataset.name) openDetail(decodeURIComponent(tr.dataset.name));
+  });
+  document.getElementById('ex-body')!.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') {
+      const tr = (e.target as HTMLElement).closest('tr') as HTMLElement | null;
+      if (tr && tr.dataset.name) openDetail(decodeURIComponent(tr.dataset.name));
+    }
+  });
+  // saltar a la ficha de un colaborador
+  document.getElementById('ex-detail')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-go]') as HTMLElement | null;
+    if (b && b.dataset.go) openDetail(decodeURIComponent(b.dataset.go));
+  });
+  document.getElementById('ex-close')!.addEventListener('click', closeDetail);
+  document.getElementById('ex-backdrop')!.addEventListener('click', closeDetail);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+  // ---- resaltado mutuo con el gráfico de posicionamiento ----
+  const exBody = document.getElementById('ex-body')!;
+  let hoverName: string | null = null;
+  exBody.addEventListener('mouseover', (e) => {
+    const tr = (e.target as HTMLElement).closest('tr') as HTMLElement | null;
+    const name = tr && tr.dataset.name ? decodeURIComponent(tr.dataset.name) : null;
+    if (name !== hoverName) { hoverName = name; document.dispatchEvent(new CustomEvent('fcne:hl', { detail: name })); }
+  });
+  exBody.addEventListener('mouseleave', () => {
+    if (hoverName !== null) { hoverName = null; document.dispatchEvent(new CustomEvent('fcne:hl', { detail: null })); }
+  });
+  document.addEventListener('fcne:hl', (e) => {
+    const name = (e as CustomEvent).detail || null;
+    exBody.querySelectorAll('tr.hl').forEach((r) => r.classList.remove('hl'));
+    if (name) { const r = exBody.querySelector(`tr[data-name="${encodeURIComponent(name)}"]`); if (r) r.classList.add('hl'); }
+  });
+
+  // expose for scatter
+  (window as any).__openDetail = openDetail;
+
+  // ---- CSV export of current view ----
+  document.getElementById('ex-csv')!.addEventListener('click', () => {
+    const list = filtered();
+    const head = ['Ranking', 'Nombre', 'Departamento', 'Grado', 'Indexado',
+      'Obras 2015-2026', 'Citas OpenAlex', 'h-index', 'i10', 'Citas Google Scholar', 'h Scholar', 'ORCID'];
+    const esc = (v: any) => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = list.map((p: any, i: number) => [i + 1, p.nombre, DEPT_NAME[p.depto], p.grado,
+      p.indexado ? 'Sí' : 'No', p.w, p.c, p.h, p.i10, p.gs ? p.gs.cit : '', p.gs ? p.gs.h : '', p.orcid || '']
+      .map(esc).join(';'));
+    const csv = '﻿' + [head.join(';'), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cienciometria_fcne' + (state.dept === 'all' ? '' : '_' + state.dept) + '.csv';
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  render();
+</script>
+
+<style is:global>
+  .ex-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .ex-search{position:relative;flex:1 1 260px;min-width:220px;display:flex;align-items:center}
+  .ex-search svg{position:absolute;left:12px;color:var(--faint);pointer-events:none}
+  .ex-search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);
+    border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-family:var(--sans)}
+  .ex-search input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .ex-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .ex-check input{accent-color:var(--accent)}
+  .ex-csv{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+    padding:9px 16px;font-size:12.5px;font-family:var(--mono);cursor:pointer;white-space:nowrap}
+  .ex-csv:hover{color:var(--ink);border-color:var(--accent)}
+  .ex-csv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ex-count{font-family:var(--mono);font-size:12px;color:var(--faint);margin:0 0 12px}
+  th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+  th.sortable:hover{color:var(--ink)}
+  th.sortable.sorted{color:var(--accent)}
+  th.sortable.sorted::after{content:" ▾";font-size:9px}
+  th.sortable.sorted[data-dir="asc"]::after{content:" ▴"}
+  #ex-body tr[data-name]{cursor:pointer}
+  #ex-body tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #ex-body tr.grp{cursor:default}
+  #ex-body tr.grp:hover td{background:transparent}
+  #ex-body tr.hl td{background:color-mix(in srgb,var(--accent) 13%,var(--card))}
+  #ex-body tr.grp td.grp-cell{border:0;background:transparent;padding:22px 4px 9px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink);font-weight:600}
+  #ex-body tr:first-child td.grp-cell{padding-top:6px}
+  .grp-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:9px;vertical-align:middle}
+  .grp-n{font-family:var(--mono);font-size:10.5px;color:var(--faint);font-weight:500;
+    letter-spacing:.02em;margin-left:10px;text-transform:none}
+  .ex-empty{padding:26px 6px;color:var(--muted);font-size:14px;text-align:center;border:0}
+
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(10,20,18,.42);z-index:40;
+    backdrop-filter:blur(2px);animation:fadein .2s ease}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,92vw);z-index:41;
+    background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.18);
+    overflow-y:auto;padding:26px 26px 40px;transform:translateX(100%);transition:transform .22s ease}
+  .drawer.open{transform:translateX(0)}
+  .drawer-close{position:absolute;top:16px;right:18px;border:1px solid var(--line);background:var(--paper);
+    color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px}
+  .drawer-close:hover{color:var(--ink)}
+  .d-head{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;margin-bottom:14px;
+    border-bottom:2px solid;padding-right:34px}
+  .d-dot{width:12px;height:12px;border-radius:3px;margin-top:5px;flex:0 0 auto}
+  .d-name{font-size:19px;line-height:1.15}
+  .d-grado{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .d-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .badge{font-family:var(--mono);font-size:10.5px;padding:3px 9px;border-radius:6px}
+  .tentb{background:var(--mfc-soft);color:var(--mfc)}
+  .noidxb{background:var(--line2);color:var(--muted)}
+  .src-wrap{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
+  .src-block{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .src-h{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    font-weight:600;margin-bottom:10px}
+  .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .mgrid>div{display:flex;flex-direction:column}
+  .mgrid b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;line-height:1}
+  .mgrid span{font-size:10.5px;color:var(--faint);margin-top:3px}
+  .d-sec{margin-top:18px}
+  .d-sec-h{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--faint);font-weight:600;margin-bottom:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:11.5px;background:var(--line2);color:var(--ink);padding:4px 10px;border-radius:999px}
+  .d-collabs{display:flex;flex-direction:column;gap:6px}
+  .d-collab{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;
+    padding:8px 12px;font-size:13px;cursor:pointer;text-align:left;font-family:var(--sans)}
+  .d-collab:hover{border-color:var(--accent);color:var(--accent)}
+  .d-collab span{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;color:var(--faint);
+    background:var(--line2);border-radius:6px;padding:1px 8px;flex:0 0 auto}
+  .d-collab:hover span{color:var(--accent)}
+  .d-empty{color:var(--muted);font-size:12.5px;margin:0;line-height:1.5}
+  .d-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-family:var(--mono)}
+  .d-foot{font-size:11px;color:var(--faint);margin-top:20px;line-height:1.4}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @media(max-width:600px){
+    .mgrid{grid-template-columns:repeat(2,1fr)}
+    .ex-controls{gap:10px}
+    #ex-body tr.grp{background:transparent;border:0;box-shadow:none;padding:0;margin:12px 0 2px}
+    #ex-body tr.grp td.grp-cell{display:block;padding:6px 0 4px}
+    #ex-body tr.grp td.grp-cell::before{display:none}
+    #ex-body tr td.ex-empty{display:block;padding:22px 0}
+    #ex-body tr td.ex-empty::before{display:none}
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+const { fac } = Astro.props;
+const nf = new Intl.NumberFormat('es-CL');
+const kpis = [
+  { v: fac.n, k: 'Académicas y académicos', u: '' },
+  { v: fac.idx, k: 'Con producción indexada', u: Math.round((100 * fac.idx) / fac.n) + '%' },
+  { v: fac.w, k: 'Obras 2015–2026', u: '' },
+  { v: fac.c, k: 'Citas al período', u: '' },
+  { v: fac.hmax, k: 'h-index máximo', u: '' },
+  { v: fac.hmed, k: 'h-index mediano', u: '' },
+];
+---
+<section id="fac">
+  <div class="wrap">
+    <div class="sec-label">Panorama de la facultad</div>
+    <div class="kpis">
+      {kpis.map((x) => (
+        <div class="kpi">
+          <div class="v num" data-to={x.v}>{nf.format(x.v)}</div>
+          <div class="k">{x.k} {x.u && <span class="u">{x.u}</span>}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const nf = new Intl.NumberFormat('es-CL');
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      obs.unobserve(el);
+      const to = +(el.dataset.to || '0');
+      if (reduce) { el.textContent = nf.format(to); return; }
+      let s: number | null = null;
+      const dur = 900;
+      const step = (t: number) => {
+        if (s === null) s = t;
+        const p = Math.min((t - s) / dur, 1);
+        el.textContent = nf.format(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.kpi .v').forEach((el) => io.observe(el));
+</script>
