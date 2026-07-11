@@ -20,18 +20,23 @@ const payload = { people, years, tentativos, collabs };
       <button class="ex-csv" id="ex-csv" title="Descargar la vista actual en CSV">⤓ CSV</button>
     </div>
 
-    <p class="ex-count" id="ex-count"></p>
+    <div class="ex-legend">
+      <span class="ex-count" id="ex-count"></span>
+      <span class="ex-srcs">
+        <span><i style="background:var(--cyg)"></i>OpenAlex</span>
+        <span><i style="background:var(--ink)"></i>Web of Science</span>
+        <span><i style="background:var(--mfc)"></i>Google Scholar</span>
+      </span>
+    </div>
 
     <div class="tbl-wrap">
       <table id="ex-table">
         <thead><tr>
           <th></th>
           <th data-sort="nombre" class="sortable">Académico/a</th>
-          <th data-sort="w" class="r sortable">Obras 15–26</th>
-          <th data-sort="c" class="r sortable">Citas OA</th>
-          <th data-sort="h" class="r sortable">h</th>
-          <th data-sort="i10" class="r sortable">i10</th>
-          <th data-sort="gsc" class="r sortable">Citas GS</th>
+          <th data-sort="w" class="r sortable">Obras <span class="th-sub">OA · WoS</span></th>
+          <th data-sort="ctot" class="r sortable">Citas <span class="th-sub">OA · WoS · GS</span></th>
+          <th data-sort="h" class="r sortable">h-index <span class="th-sub">OA · WoS · GS</span></th>
         </tr></thead>
         <tbody id="ex-body"></tbody>
       </table>
@@ -59,10 +64,18 @@ const payload = { people, years, tentativos, collabs };
   const state = { dept: 'all', q: '', sortKey: 'w', sortDir: -1, onlyIdx: false };
   const strip = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-  function gsc(p: any) { return p.gs ? p.gs.cit : -1; }
+  // valores por fuente (con fallback)
+  const oaC = (p: any) => p.ctot || 0;           // citas OpenAlex (acumuladas)
+  const wosP = (p: any) => (p.wos ? p.wos.papers : 0);
+  const wosC = (p: any) => (p.wos ? p.wos.cites : 0);
+  const wosH = (p: any) => (p.wos ? p.wos.h : 0);
+  const gsC = (p: any) => (p.gs ? p.gs.cit : 0);
+  const gsH = (p: any) => (p.gs ? p.gs.h : 0);
   function val(p: any, k: string) {
     if (k === 'nombre') return strip(p.nombre);
-    if (k === 'gsc') return gsc(p);
+    if (k === 'ctot') return Math.max(oaC(p), wosC(p), gsC(p)); // ordena por la fuente más alta
+    if (k === 'h') return Math.max(p.h || 0, wosH(p), gsH(p));
+    if (k === 'w') return Math.max(p.w || 0, wosP(p));
     return p[k] ?? 0;
   }
 
@@ -84,30 +97,53 @@ const payload = { people, years, tentativos, collabs };
     return list;
   }
 
-  const maxW = Math.max(...D.people.map((p: any) => p.w), 1);
+  // máximos globales por fuente/métrica para escalar las barras
+  const MX = {
+    wOA: Math.max(...D.people.map((p: any) => p.w || 0), 1),
+    wWOS: Math.max(...D.people.map(wosP), 1),
+    cOA: Math.max(...D.people.map(oaC), 1),
+    cWOS: Math.max(...D.people.map(wosC), 1),
+    cGS: Math.max(...D.people.map(gsC), 1),
+  };
+  const OA = 'var(--cyg)', WOS = 'var(--ink)', GS = 'var(--mfc)';
+  // una barra: valor, máximo, color; si el valor es null/undefined muestra "—"
+  function bar(v: number | null, max: number, color: string, has: boolean) {
+    if (!has) return `<div class="sbar"><span class="sv none">—</span><div class="strack"></div></div>`;
+    return `<div class="sbar"><span class="sv">${nf.format(v || 0)}</span>
+      <div class="strack"><i style="width:${Math.max(2, 100 * (v || 0) / max)}%;background:${color}"></i></div></div>`;
+  }
+  function num(v: number, color: string, has: boolean) {
+    return has ? `<span class="snum" style="color:${color}">${v}</span>` : `<span class="snum none">—</span>`;
+  }
 
   function rowHtml(p: any, rank: number) {
-    const dc = DEPT_VAR[p.depto];
     const tent = TENT.has(p.nombre) ? ` <span class="tent" title="Emparejamiento tentativo por homonimia">tentativo</span>` : '';
     if (!p.indexado) {
-      return `<tr data-name="${encodeURIComponent(p.nombre)}" tabindex="0">
-        <td class="rank">${rank}</td>
-        <td class="who"><div class="name">${p.nombre}</div><div class="grado">${p.grado}</div></td>
-        <td colspan="5" class="topic" data-label="Estado">Sin producción indexada en OpenAlex</td></tr>`;
+      const hasW = !!p.wos, hasG = !!p.gs;
+      // puede no estar en OpenAlex pero sí en WoS/GS
+      if (!hasW && !hasG) {
+        return `<tr data-name="${encodeURIComponent(p.nombre)}" tabindex="0">
+          <td class="rank">${rank}</td>
+          <td class="who"><div class="name">${p.nombre}</div><div class="grado">${p.grado}</div></td>
+          <td colspan="3" class="topic" data-label="Estado">Sin producción indexada en ninguna fuente</td></tr>`;
+      }
     }
     return `<tr data-name="${encodeURIComponent(p.nombre)}" tabindex="0">
       <td class="rank">${rank}</td>
       <td class="who"><div class="name">${p.nombre}${tent}</div>
         <div class="grado">${p.grado}</div><div class="topic">${p.topic}</div></td>
-      <td class="r" data-label="Obras 15–26"><div class="bar"><span class="lbl">${p.w}</span>
-        <div class="track"><div class="fill" style="width:${Math.max(3, 100 * p.w / maxW)}%;background:${dc}"></div></div></div></td>
-      <td class="r metric" data-label="Citas OA">${nf.format(p.c)}</td>
-      <td class="r metric" data-label="h-index">${p.h}</td>
-      <td class="r metric" data-label="i10">${p.i10}</td>
-      <td class="r metric" data-label="Citas GS" style="color:${p.gs ? 'var(--mfc)' : 'var(--faint)'}">${p.gs ? nf.format(p.gs.cit) : '—'}</td></tr>`;
+      <td class="src-cell" data-label="Obras">
+        ${bar(p.w, MX.wOA, OA, p.indexado)}
+        ${bar(wosP(p), MX.wWOS, WOS, !!p.wos)}</td>
+      <td class="src-cell" data-label="Citas">
+        ${bar(oaC(p), MX.cOA, OA, p.indexado)}
+        ${bar(wosC(p), MX.cWOS, WOS, !!p.wos)}
+        ${bar(gsC(p), MX.cGS, GS, !!p.gs)}</td>
+      <td class="src-cell hcell" data-label="h-index">
+        ${num(p.h, OA, p.indexado)}${num(wosH(p), WOS, !!p.wos)}${num(gsH(p), GS, !!p.gs)}</td></tr>`;
   }
   function groupHeader(depto: string, n: number) {
-    return `<tr class="grp"><td class="grp-cell" colspan="7">
+    return `<tr class="grp"><td class="grp-cell" colspan="5">
       <span class="grp-dot" style="background:${DEPT_VAR[depto]}"></span>${DEPT_NAME[depto]}
       <span class="grp-n">${n} académico${n === 1 ? '' : 's'}</span></td></tr>`;
   }
@@ -122,11 +158,11 @@ const payload = { people, years, tentativos, collabs };
         if (!g.length) continue;
         html += groupHeader(dep, g.length) + g.map((p: any, i: number) => rowHtml(p, i + 1)).join('');
       }
-      body.innerHTML = html || `<tr><td colspan="7" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
+      body.innerHTML = html || `<tr><td colspan="5" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
     } else {
       body.innerHTML = list.length
         ? list.map((p: any, i: number) => rowHtml(p, i + 1)).join('')
-        : `<tr><td colspan="7" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
+        : `<tr><td colspan="5" class="ex-empty">Sin resultados para “${state.q}”.</td></tr>`;
     }
     document.getElementById('ex-count')!.textContent =
       `${list.length} académico${list.length === 1 ? '' : 's'}` +
@@ -285,11 +321,15 @@ const payload = { people, years, tentativos, collabs };
   // ---- CSV export of current view ----
   document.getElementById('ex-csv')!.addEventListener('click', () => {
     const list = filtered();
-    const head = ['Ranking', 'Nombre', 'Departamento', 'Grado', 'Indexado',
-      'Obras 2015-2026', 'Citas OpenAlex', 'h-index', 'i10', 'Citas Google Scholar', 'h Scholar', 'ORCID'];
+    const head = ['Ranking', 'Nombre', 'Departamento', 'Grado',
+      'Obras OpenAlex', 'Obras WoS',
+      'Citas OpenAlex', 'Citas WoS', 'Citas Google Scholar',
+      'h OpenAlex', 'h WoS', 'h Google Scholar', 'ORCID'];
     const esc = (v: any) => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const rows = list.map((p: any, i: number) => [i + 1, p.nombre, DEPT_NAME[p.depto], p.grado,
-      p.indexado ? 'Sí' : 'No', p.w, p.c, p.h, p.i10, p.gs ? p.gs.cit : '', p.gs ? p.gs.h : '', p.orcid || '']
+      p.indexado ? p.w : '', p.wos ? p.wos.papers : '',
+      p.indexado ? oaC(p) : '', p.wos ? p.wos.cites : '', p.gs ? p.gs.cit : '',
+      p.indexado ? p.h : '', p.wos ? p.wos.h : '', p.gs ? p.gs.h : '', p.orcid || '']
       .map(esc).join(';'));
     const csv = '﻿' + [head.join(';'), ...rows].join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -315,8 +355,26 @@ const payload = { people, years, tentativos, collabs };
     padding:9px 16px;font-size:12.5px;font-family:var(--mono);cursor:pointer;white-space:nowrap}
   .ex-csv:hover{color:var(--ink);border-color:var(--accent)}
   .ex-csv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .ex-count{font-family:var(--mono);font-size:12px;color:var(--faint);margin:0 0 12px}
-  th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+  .ex-legend{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+  .ex-count{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .ex-srcs{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .ex-srcs span{display:inline-flex;align-items:center;gap:6px}
+  .ex-srcs i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .th-sub{display:block;font-weight:400;font-size:9.5px;letter-spacing:.03em;color:var(--faint);
+    text-transform:none;margin-top:2px}
+  /* celdas de fuente: barras apiladas */
+  .src-cell{padding:9px 14px !important;vertical-align:middle}
+  .sbar{display:flex;align-items:center;gap:8px;margin:2px 0}
+  .sbar .sv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;
+    min-width:38px;text-align:right;flex:0 0 auto}
+  .sbar .sv.none{color:var(--faint);font-weight:400}
+  .sbar .strack{flex:1;height:6px;background:var(--line2);border-radius:4px;overflow:hidden;min-width:44px}
+  .sbar .strack i{display:block;height:100%;border-radius:4px}
+  .hcell{white-space:nowrap}
+  .snum{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;
+    display:inline-block;min-width:26px;text-align:center;padding:0 3px}
+  .snum.none{color:var(--faint);font-weight:400}
+  th.sortable{cursor:pointer;user-select:none;white-space:nowrap;vertical-align:top}
   th.sortable:hover{color:var(--ink)}
   th.sortable.sorted{color:var(--accent)}
   th.sortable.sorted::after{content:" ▾";font-size:9px}
