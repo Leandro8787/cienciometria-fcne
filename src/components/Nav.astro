@@ -27,22 +27,36 @@ const items = [
 </nav>
 
 <script>
+  const scroller = document.querySelector('.nav-scroll') as HTMLElement;
   const links = Array.from(document.querySelectorAll('.topnav [data-nav]')) as HTMLAnchorElement[];
   const map: Record<string, HTMLAnchorElement> = {};
   links.forEach((l) => (map[l.dataset.nav!] = l));
+
+  // Centra el enlace activo SOLO dentro de la barra (scroll horizontal), sin mover la página.
+  function centerInNav(link: HTMLAnchorElement) {
+    const target = link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    scroller.scrollTo({ left: Math.max(0, Math.min(target, max)), behavior: 'smooth' });
+  }
+
+  let current: string | null = null;
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        const id = e.target.id;
-        links.forEach((l) => l.classList.remove('active'));
-        if (map[id]) {
-          map[id].classList.add('active');
-          map[id].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-        }
-      }
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
+    // elige la sección más visible del lote
+    const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    const id = vis.length ? (vis[0].target as HTMLElement).id : null;
+    if (!id || id === current) return;
+    current = id;
+    links.forEach((l) => l.classList.remove('active'));
+    if (map[id]) { map[id].classList.add('active'); centerInNav(map[id]); }
+  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
   Object.keys(map).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+
+  // el clic usa desplazamiento nativo con scroll-padding-top; solo marcamos el activo al instante
+  links.forEach((l) => l.addEventListener('click', () => {
+    links.forEach((x) => x.classList.remove('active'));
+    l.classList.add('active');
+    current = l.dataset.nav!;
+  }));
 </script>
 
 <style>
