@@ -1,0 +1,64 @@
+---
+const items = [
+  { id: 'fac', label: 'Panorama' },
+  { id: 'dep', label: 'Departamentos' },
+  { id: 'dist', label: 'Distribución' },
+  { id: 'trend', label: 'Evolución' },
+  { id: 'pos', label: 'Posicionamiento' },
+  { id: 'lb', label: 'Destacados' },
+  { id: 'rank', label: 'Explorador' },
+  { id: 'papers', label: 'Top papers' },
+  { id: 'net', label: 'Coautorías' },
+  { id: 'map', label: 'Colaboración' },
+  { id: 'pub', label: 'Acceso abierto' },
+  { id: 'cov', label: 'Fuentes' },
+  { id: 'top', label: 'Temas' },
+];
+---
+<nav class="topnav" aria-label="Secciones">
+  <div class="wrap nav-inner">
+    <span class="nav-brand">FCNE · UPLA</span>
+    <div class="nav-scroll">
+      {items.map((it) => (
+        <a href={`#${it.id}`} data-nav={it.id}>{it.label}</a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const links = Array.from(document.querySelectorAll('.topnav [data-nav]')) as HTMLAnchorElement[];
+  const map: Record<string, HTMLAnchorElement> = {};
+  links.forEach((l) => (map[l.dataset.nav!] = l));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        links.forEach((l) => l.classList.remove('active'));
+        if (map[id]) {
+          map[id].classList.add('active');
+          map[id].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(map).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+</script>
+
+<style>
+  .topnav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;gap:16px;height:48px}
+  .nav-brand{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--cyg);
+    flex:0 0 auto;white-space:nowrap}
+  .nav-scroll{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex:1}
+  .nav-scroll::-webkit-scrollbar{display:none}
+  .nav-scroll a{flex:0 0 auto;font-size:12.5px;color:var(--muted);text-decoration:none;padding:6px 11px;
+    border-radius:999px;white-space:nowrap;transition:background .12s,color .12s}
+  .nav-scroll a:hover{color:var(--ink);background:var(--line2)}
+  .nav-scroll a.active{color:#fff;background:var(--cyg)}
+  :root[data-theme="dark"] .nav-scroll a.active{color:#0e1a18}
+  @media (prefers-color-scheme:dark){.nav-scroll a.active{color:#0e1a18}}
+  :root[data-theme="light"] .nav-scroll a.active{color:#fff}
+  @media(max-width:600px){.nav-brand{display:none}}
+</style>

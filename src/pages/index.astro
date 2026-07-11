@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
+import Nav from '../components/Nav.astro';
 import KpiStrip from '../components/KpiStrip.astro';
 import DeptPanels from '../components/DeptPanels.astro';
 import TrendChart from '../components/TrendChart.astro';
@@ -8,6 +9,7 @@ import Distribution from '../components/Distribution.astro';
 import Scatter from '../components/Scatter.astro';
 import Leaderboard from '../components/Leaderboard.astro';
 import Explorer from '../components/Explorer.astro';
+import TopPapers from '../components/TopPapers.astro';
 import Coverage from '../components/Coverage.astro';
 import Network from '../components/Network.astro';
 import WorldMap from '../components/WorldMap.astro';
@@ -22,6 +24,7 @@ const people = [...D.people_cyg, ...D.people_mfc];
 ---
 <Base title="Cienciometría FCNE · UPLA">
   <Header />
+  <Nav />
   <main>
     <KpiStrip fac={D.fac} />
     <DeptPanels cyg={D.cyg} mfc={D.mfc} />
@@ -30,6 +33,7 @@ const people = [...D.people_cyg, ...D.people_mfc];
     <Scatter people={people} />
     <Leaderboard people={people} />
     <Explorer people={people} years={D.years} tentativos={D.tentativos} collabs={NET.collabs} />
+    <TopPapers />
     <Coverage people={people} comparison={D.comparison} />
     <Network />
     <WorldMap />
