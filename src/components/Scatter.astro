@@ -138,8 +138,10 @@ const pts = people
     if (q && (window as any).__openDetail) (window as any).__openDetail(q.p.n);
   });
 
+  const inChart = new Set(PTS.map((p: any) => p.n));
   document.addEventListener('fcne:hl', (e) => {
-    const name = (e as CustomEvent).detail || null;
+    let name = (e as CustomEvent).detail || null;
+    if (name && !inChart.has(name)) name = null; // no atenuar todo si el nombre no está en el gráfico
     if (name === hlName) return; hlName = name; draw(1);
   });
   document.getElementById('sc-lin')!.addEventListener('click', () => { logScale = false; setScale(); });
