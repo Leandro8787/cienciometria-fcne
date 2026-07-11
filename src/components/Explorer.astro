@@ -202,6 +202,13 @@ const payload = { people, years, tentativos, collabs };
           <div><b>${p.gs.i10}</b><span>i10</span></div>
           ${p.gs.cit_r != null ? `<div><b>${nf.format(p.gs.cit_r)}</b><span>citas ≥2021</span></div>` : ''}
         </div></div>` : '';
+    const wosMetrics = p.wos ? `
+      <div class="src-block"><div class="src-h" style="color:var(--ink)">Web of Science</div>
+        <div class="mgrid">
+          <div><b>${nf.format(p.wos.papers)}</b><span>artículos</span></div>
+          <div><b>${nf.format(p.wos.cites)}</b><span>citas</span></div>
+          <div><b>${p.wos.h}</b><span>h-index</span></div>
+        </div></div>` : '';
     const links: string[] = [];
     if (p.openalex) links.push(`<a href="https://openalex.org/${p.openalex}" target="_blank" rel="noopener">OpenAlex ↗</a>`);
     if (p.orcid) links.push(`<a href="https://orcid.org/${p.orcid}" target="_blank" rel="noopener">ORCID ↗</a>`);
@@ -223,7 +230,7 @@ const payload = { people, years, tentativos, collabs };
         <div class="d-grado">${p.grado} · ${DEPT_NAME[p.depto]}</div></div>
       </div>
       <div class="d-badges">${tent}${noidx}</div>
-      <div class="src-wrap">${oaMetrics}${gsMetrics}</div>
+      <div class="src-wrap">${oaMetrics}${wosMetrics}${gsMetrics}</div>
       ${chart}${collabHtml}${topics}
       ${links.length ? `<div class="d-sec"><div class="d-sec-h">Perfiles</div><div class="d-links">${links.join('')}</div></div>` : ''}
       <p class="d-foot">* h-index e i10 de OpenAlex son acumulados (toda la trayectoria); obras y citas se acotan a 2015–2026.</p>`;

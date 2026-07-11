@@ -178,6 +178,12 @@
         "h_r": 20,
         "i10_r": 38,
         "affil": "Universidad de Playa Ancha (Química)"
+      },
+      "wos": {
+        "papers": 83,
+        "cites": 781,
+        "h": 15,
+        "max_cite": 52
       }
     },
     {
@@ -236,6 +242,12 @@
         "h_r": 20,
         "i10_r": 45,
         "affil": "Universidad de Alicante (actual) / HUB UPLA"
+      },
+      "wos": {
+        "papers": 48,
+        "cites": 745,
+        "h": 16,
+        "max_cite": 88
       }
     },
     {
@@ -294,6 +306,12 @@
         "h_r": 20,
         "i10_r": 42,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 47,
+        "cites": 691,
+        "h": 16,
+        "max_cite": 157
       }
     },
     {
@@ -352,6 +370,12 @@
         "h_r": 15,
         "i10_r": 17,
         "affil": "ICM-CSIC (actual) / HUB Ambiental UPLA"
+      },
+      "wos": {
+        "papers": 12,
+        "cites": 165,
+        "h": 7,
+        "max_cite": 41
       }
     },
     {
@@ -410,6 +434,12 @@
         "h_r": 19,
         "i10_r": 34,
         "affil": "Universidad de Playa Ancha (LACER/HUB)"
+      },
+      "wos": {
+        "papers": 44,
+        "cites": 552,
+        "h": 16,
+        "max_cite": 38
       }
     },
     {
@@ -468,6 +498,12 @@
         "h_r": 14,
         "i10_r": 22,
         "affil": "P. Universidad Católica de Valparaíso (GS)"
+      },
+      "wos": {
+        "papers": 35,
+        "cites": 435,
+        "h": 13,
+        "max_cite": 51
       }
     },
     {
@@ -526,6 +562,12 @@
         "h_r": 10,
         "i10_r": 11,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 10,
+        "cites": 338,
+        "h": 7,
+        "max_cite": 101
       }
     },
     {
@@ -575,7 +617,13 @@
         62,
         5
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 21,
+        "cites": 93,
+        "h": 6,
+        "max_cite": 14
+      }
     },
     {
       "nombre": "Fernanda Jimena Rodríguez Rojas",
@@ -633,6 +681,12 @@
         "h_r": 14,
         "i10_r": 21,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 19,
+        "cites": 232,
+        "h": 9,
+        "max_cite": 48
       }
     },
     {
@@ -691,6 +745,12 @@
         "h_r": 14,
         "i10_r": 19,
         "affil": "P. Universidad Católica de Chile (GS) / HUB UPLA"
+      },
+      "wos": {
+        "papers": 15,
+        "cites": 223,
+        "h": 8,
+        "max_cite": 57
       }
     },
     {
@@ -740,7 +800,13 @@
         2,
         1
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 16,
+        "cites": 148,
+        "h": 8,
+        "max_cite": 34
+      }
     },
     {
       "nombre": "Roberto Andrés Orellana Román",
@@ -798,6 +864,12 @@
         "h_r": 12,
         "i10_r": 15,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 9,
+        "cites": 172,
+        "h": 5,
+        "max_cite": 114
       }
     },
     {
@@ -847,7 +919,13 @@
         11,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 8,
+        "cites": 53,
+        "h": 5,
+        "max_cite": 14
+      }
     },
     {
       "nombre": "Jean Pierre Francois Sepúlveda",
@@ -905,6 +983,12 @@
         "h_r": 14,
         "i10_r": 16,
         "affil": "Universidad de Playa Ancha (Cs. y Geografía)"
+      },
+      "wos": {
+        "papers": 12,
+        "cites": 129,
+        "h": 6,
+        "max_cite": 31
       }
     },
     {
@@ -963,6 +1047,12 @@
         "h_r": 8,
         "i10_r": 4,
         "affil": "HUB Ambiental, Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 16,
+        "cites": 118,
+        "h": 6,
+        "max_cite": 41
       }
     },
     {
@@ -1021,6 +1111,12 @@
         "h_r": 4,
         "i10_r": 2,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 4,
+        "cites": 33,
+        "h": 3,
+        "max_cite": 22
       }
     },
     {
@@ -1070,7 +1166,13 @@
         5,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 3,
+        "cites": 16,
+        "h": 2,
+        "max_cite": 11
+      }
     },
     {
       "nombre": "Leandro Andrés Torres Díaz",
@@ -1128,6 +1230,12 @@
         "h_r": 6,
         "i10_r": 2,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 1,
+        "cites": 7,
+        "h": 1,
+        "max_cite": 7
       }
     },
     {
@@ -1177,7 +1285,13 @@
         2,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 5,
+        "cites": 33,
+        "h": 3,
+        "max_cite": 13
+      }
     },
     {
       "nombre": "Pamela Ramírez Verdugo",
@@ -1226,7 +1340,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 2,
+        "cites": 10,
+        "h": 2,
+        "max_cite": 7
+      }
     },
     {
       "nombre": "Mauricio Armando Villarroel Guerra",
@@ -1284,6 +1404,12 @@
         "h_r": 5,
         "i10_r": 1,
         "affil": "Universidad de Playa Ancha (Anatomía)"
+      },
+      "wos": {
+        "papers": 7,
+        "cites": 22,
+        "h": 3,
+        "max_cite": 6
       }
     },
     {
@@ -1332,7 +1458,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 4,
+        "cites": 18,
+        "h": 1,
+        "max_cite": 17
+      }
     },
     {
       "nombre": "Sylvia Heroska Moraga Toledo",
@@ -1381,7 +1513,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Alejandra Ximena Arancibia Riquelme",
@@ -1429,7 +1562,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 3,
+        "cites": 38,
+        "h": 3,
+        "max_cite": 19
+      }
     },
     {
       "nombre": "Cecilia Andrea Rivera Castro",
@@ -1483,6 +1622,12 @@
         "h_r": 4,
         "i10_r": 2,
         "affil": "Universidad de Playa Ancha (LAB QA)"
+      },
+      "wos": {
+        "papers": 5,
+        "cites": 21,
+        "h": 2,
+        "max_cite": 16
       }
     },
     {
@@ -1532,7 +1677,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Macarena del Pilar García Morgado",
@@ -1579,7 +1725,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 6,
+        "cites": 19,
+        "h": 3,
+        "max_cite": 10
+      }
     },
     {
       "nombre": "Gastón Andrés Gaete Coddou",
@@ -1626,7 +1778,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Guillermo Marcelo Riveros Gómez",
@@ -1675,7 +1828,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Carolina Paz Severino Cabrera",
@@ -1718,7 +1872,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Catalina Rojas Martínez",
@@ -1761,7 +1916,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Claudio Rogelio Miguel Berríos Bravo",
@@ -1804,7 +1960,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Gabriel Elías Soto Moya",
@@ -1847,7 +2004,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Gabriel Hernán Moraga Gormaz",
@@ -1890,7 +2048,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Hernán Enrique Escobar Zamora",
@@ -1933,7 +2092,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Hugo Alberto Díaz Murillo",
@@ -1976,7 +2136,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Jorge Néstor Iglesias Carreño",
@@ -2019,7 +2180,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Manuel Fernando Muñoz Marambio",
@@ -2062,7 +2224,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Mauricio Fernando Valenzuela Harrington",
@@ -2111,7 +2274,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Sergio Patricio Erazo Lea",
@@ -2154,7 +2318,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Valia Marcia Ivonne Vivar Muñoz",
@@ -2197,7 +2362,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     }
   ],
   "people_mfc": [
@@ -2248,7 +2414,13 @@
         240,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 7,
+        "cites": 251,
+        "h": 3,
+        "max_cite": 219
+      }
     },
     {
       "nombre": "Ronald Alejandro Manríquez Peñafiel",
@@ -2306,6 +2478,12 @@
         "h_r": 5,
         "i10_r": 3,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 9,
+        "cites": 28,
+        "h": 3,
+        "max_cite": 11
       }
     },
     {
@@ -2355,7 +2533,13 @@
         2,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 2,
+        "cites": 9,
+        "h": 1,
+        "max_cite": 9
+      }
     },
     {
       "nombre": "Cristian Manuel Carvajal Muquillaza",
@@ -2413,6 +2597,12 @@
         "h_r": 7,
         "i10_r": 6,
         "affil": "Universidad de Playa Ancha (Estadística)"
+      },
+      "wos": {
+        "papers": 5,
+        "cites": 2,
+        "h": 1,
+        "max_cite": 1
       }
     },
     {
@@ -2471,6 +2661,12 @@
         "h_r": 1,
         "i10_r": 1,
         "affil": "Universidad de Playa Ancha (Física)"
+      },
+      "wos": {
+        "papers": 1,
+        "cites": 0,
+        "h": 0,
+        "max_cite": 0
       }
     },
     {
@@ -2529,6 +2725,12 @@
         "h_r": 3,
         "i10_r": 2,
         "affil": "Universidad de Playa Ancha"
+      },
+      "wos": {
+        "papers": 1,
+        "cites": 1,
+        "h": 1,
+        "max_cite": 1
       }
     },
     {
@@ -2578,7 +2780,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Fabián Avelino González Araya",
@@ -2636,7 +2839,8 @@
         "h_r": 3,
         "i10_r": 2,
         "affil": "Universidad de Playa Ancha"
-      }
+      },
+      "wos": null
     },
     {
       "nombre": "Carlos Iván González Morales",
@@ -2685,7 +2889,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 3,
+        "cites": 55,
+        "h": 2,
+        "max_cite": 33
+      }
     },
     {
       "nombre": "Eduardo Cabrera de Arrizabalaga",
@@ -2734,7 +2944,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 3,
+        "cites": 1,
+        "h": 1,
+        "max_cite": 1
+      }
     },
     {
       "nombre": "Valentina Andrea Ruiz Olivares",
@@ -2781,7 +2997,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Alejandro Horacio Nettle Valenzuela",
@@ -2830,7 +3047,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Nicolás Esteban Fernández Astudillo",
@@ -2877,7 +3095,13 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": {
+        "papers": 1,
+        "cites": 1,
+        "h": 1,
+        "max_cite": 1
+      }
     },
     {
       "nombre": "Antonio Esteban Marín Briceño",
@@ -2920,7 +3144,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Enrique Vargas Cortez",
@@ -2963,7 +3188,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Ernesto Exequiel Godoy Romo",
@@ -3006,7 +3232,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Héctor Rodrigo Lorca Soto",
@@ -3049,7 +3276,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Isabel Vicentina Maturana Peña",
@@ -3092,7 +3320,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Luis Eduardo Carrasco Cornuz",
@@ -3135,7 +3364,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Makarena Cecilia Ahumada Sánchez",
@@ -3178,7 +3408,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Miguel Abraham Cárdenas Ortega",
@@ -3221,7 +3452,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Patricio Javier Canelo Díaz",
@@ -3264,7 +3496,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     },
     {
       "nombre": "Reinaldo Salazar Espinoza",
@@ -3307,7 +3540,8 @@
         0,
         0
       ],
-      "gs": null
+      "gs": null,
+      "wos": null
     }
   ],
   "topics_cyg": [
@@ -3622,9 +3856,402 @@
       "gs_i10": 1
     }
   ],
+  "tri": [
+    {
+      "nombre": "Polette Aguilar Muñoz",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 143,
+      "oa_h": 6,
+      "gs_cit": 166,
+      "gs_h": 8,
+      "wos_cit": 118,
+      "wos_h": 6,
+      "wos_p": 16
+    },
+    {
+      "nombre": "Alejandra Ximena Arancibia Riquelme",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 40,
+      "oa_h": 2,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 38,
+      "wos_h": 3,
+      "wos_p": 3
+    },
+    {
+      "nombre": "Alejandro Andrés Bruna Mejías",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 174,
+      "oa_h": 7,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 93,
+      "wos_h": 6,
+      "wos_p": 21
+    },
+    {
+      "nombre": "Freddy Esteban Celis Bozo",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 774,
+      "oa_h": 15,
+      "gs_cit": 915,
+      "gs_h": 17,
+      "wos_cit": 435,
+      "wos_h": 13,
+      "wos_p": 35
+    },
+    {
+      "nombre": "Paula Celis Plá",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 965,
+      "oa_h": 18,
+      "gs_cit": 1332,
+      "gs_h": 22,
+      "wos_cit": 552,
+      "wos_h": 16,
+      "wos_p": 44
+    },
+    {
+      "nombre": "María José Díaz Aguirre",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 255,
+      "oa_h": 10,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 53,
+      "wos_h": 5,
+      "wos_p": 8
+    },
+    {
+      "nombre": "Jean Pierre Francois Sepúlveda",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 1378,
+      "oa_h": 13,
+      "gs_cit": 1902,
+      "gs_h": 17,
+      "wos_cit": 129,
+      "wos_h": 6,
+      "wos_p": 12
+    },
+    {
+      "nombre": "Macarena del Pilar García Morgado",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 2,
+      "oa_h": 1,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 19,
+      "wos_h": 3,
+      "wos_p": 6
+    },
+    {
+      "nombre": "Ana Guadalupe Hernández Duarte",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 19,
+      "oa_h": 3,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 16,
+      "wos_h": 2,
+      "wos_p": 3
+    },
+    {
+      "nombre": "Céline Dominique Lavergne",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 532,
+      "oa_h": 15,
+      "gs_cit": 645,
+      "gs_h": 15,
+      "wos_cit": 165,
+      "wos_h": 7,
+      "wos_p": 12
+    },
+    {
+      "nombre": "Alejandro Martín Madrid Villegas",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 1620,
+      "oa_h": 23,
+      "gs_cit": 1783,
+      "gs_h": 23,
+      "wos_cit": 781,
+      "wos_h": 15,
+      "wos_p": 83
+    },
+    {
+      "nombre": "Pamela Ramírez Verdugo",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 16,
+      "oa_h": 2,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 10,
+      "wos_h": 2,
+      "wos_p": 2
+    },
+    {
+      "nombre": "Cecilia Andrea Rivera Castro",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 3,
+      "oa_h": 1,
+      "gs_cit": 139,
+      "gs_h": 6,
+      "wos_cit": 21,
+      "wos_h": 2,
+      "wos_p": 5
+    },
+    {
+      "nombre": "Fernanda Jimena Rodríguez Rojas",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 452,
+      "oa_h": 14,
+      "gs_cit": 496,
+      "gs_h": 14,
+      "wos_cit": 232,
+      "wos_h": 9,
+      "wos_p": 19
+    },
+    {
+      "nombre": "Carlos Eduardo Romero González",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 0,
+      "oa_h": 0,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 18,
+      "wos_h": 1,
+      "wos_p": 4
+    },
+    {
+      "nombre": "Freddy Alejandro Saavedra Pimentel",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 656,
+      "oa_h": 10,
+      "gs_cit": 815,
+      "gs_h": 10,
+      "wos_cit": 338,
+      "wos_h": 7,
+      "wos_p": 10
+    },
+    {
+      "nombre": "Claudio Sáez Avaria",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 1356,
+      "oa_h": 23,
+      "gs_cit": 1691,
+      "gs_h": 25,
+      "wos_cit": 745,
+      "wos_h": 16,
+      "wos_p": 48
+    },
+    {
+      "nombre": "Iván Sola Maciá",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 485,
+      "oa_h": 12,
+      "gs_cit": 633,
+      "gs_h": 14,
+      "wos_cit": 223,
+      "wos_h": 8,
+      "wos_p": 15
+    },
+    {
+      "nombre": "Leandro Andrés Torres Díaz",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 178,
+      "oa_h": 5,
+      "gs_cit": 315,
+      "gs_h": 7,
+      "wos_cit": 7,
+      "wos_h": 1,
+      "wos_p": 1
+    },
+    {
+      "nombre": "Mauricio Armando Villarroel Guerra",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 8,
+      "oa_h": 1,
+      "gs_cit": 112,
+      "gs_h": 6,
+      "wos_cit": 22,
+      "wos_h": 3,
+      "wos_p": 7
+    },
+    {
+      "nombre": "Jorge Eduardo Zamorano Miranda",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 166,
+      "oa_h": 5,
+      "gs_cit": 175,
+      "gs_h": 4,
+      "wos_cit": 33,
+      "wos_h": 3,
+      "wos_p": 4
+    },
+    {
+      "nombre": "Roberto Andrés Orellana Román",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 1282,
+      "oa_h": 11,
+      "gs_cit": 1926,
+      "gs_h": 14,
+      "wos_cit": 172,
+      "wos_h": 5,
+      "wos_p": 9
+    },
+    {
+      "nombre": "Héctor Armando Levipán Colil",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 385,
+      "oa_h": 12,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 148,
+      "wos_h": 8,
+      "wos_p": 16
+    },
+    {
+      "nombre": "Verónica Andrea Molina Trincado",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 1816,
+      "oa_h": 23,
+      "gs_cit": 2801,
+      "gs_h": 28,
+      "wos_cit": 691,
+      "wos_h": 16,
+      "wos_p": 47
+    },
+    {
+      "nombre": "Marcelo Andrés Leguia Cruz",
+      "departamento": "Ciencias y Geografia",
+      "oa_cit": 35,
+      "oa_h": 4,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 33,
+      "wos_h": 3,
+      "wos_p": 5
+    },
+    {
+      "nombre": "Eduardo Cabrera de Arrizabalaga",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 1,
+      "oa_h": 1,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 1,
+      "wos_h": 1,
+      "wos_p": 3
+    },
+    {
+      "nombre": "Cristian Manuel Carvajal Muquillaza",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 61,
+      "oa_h": 4,
+      "gs_cit": 231,
+      "gs_h": 7,
+      "wos_cit": 2,
+      "wos_h": 1,
+      "wos_p": 5
+    },
+    {
+      "nombre": "Fabián Avelino González Araya",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 177,
+      "oa_h": 1,
+      "gs_cit": 545,
+      "gs_h": 3,
+      "wos_cit": null,
+      "wos_h": null,
+      "wos_p": null
+    },
+    {
+      "nombre": "Manuel Alberto González Espinoza",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 361,
+      "oa_h": 6,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 251,
+      "wos_h": 3,
+      "wos_p": 7
+    },
+    {
+      "nombre": "Carlos Iván González Morales",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 3,
+      "oa_h": 1,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 55,
+      "wos_h": 2,
+      "wos_p": 3
+    },
+    {
+      "nombre": "Nicolás Esteban Fernández Astudillo",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 0,
+      "oa_h": 0,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 1,
+      "wos_h": 1,
+      "wos_p": 1
+    },
+    {
+      "nombre": "Ronald Alejandro Manríquez Peñafiel",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 56,
+      "oa_h": 5,
+      "gs_cit": 102,
+      "gs_h": 5,
+      "wos_cit": 28,
+      "wos_h": 3,
+      "wos_p": 9
+    },
+    {
+      "nombre": "Juan Manuel Marchant González",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 50,
+      "oa_h": 3,
+      "gs_cit": null,
+      "gs_h": null,
+      "wos_cit": 9,
+      "wos_h": 1,
+      "wos_p": 2
+    },
+    {
+      "nombre": "Leandro Tomás Núñez Arratia",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 28,
+      "oa_h": 1,
+      "gs_cit": 38,
+      "gs_h": 1,
+      "wos_cit": 0,
+      "wos_h": 0,
+      "wos_p": 1
+    },
+    {
+      "nombre": "Roxana Aglaee Rebolledo Font de la Vall",
+      "departamento": "Matematica, Fisica y Computacion",
+      "oa_cit": 181,
+      "oa_h": 2,
+      "gs_cit": 549,
+      "gs_h": 3,
+      "wos_cit": 1,
+      "wos_h": 1,
+      "wos_p": 1
+    }
+  ],
   "gs_stats": {
     "con_gs": 21,
     "gs_cit_total": 17311
+  },
+  "wos_stats": {
+    "con_wos": 34,
+    "wos_papers": 467,
+    "wos_cit_total": 5440,
+    "total_records": 1158
   },
   "tentativos": [
     "María José Díaz Aguirre",

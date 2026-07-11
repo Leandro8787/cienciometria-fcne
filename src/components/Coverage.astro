@@ -1,13 +1,14 @@
 ---
-const { people, comparison } = Astro.props;
+const { people, comparison, wos_stats } = Astro.props;
 const total = people.length;
 const oa = people.filter((p: any) => p.indexado).length;
 const gs = people.filter((p: any) => p.gs).length;
+const wos = people.filter((p: any) => p.wos).length;
 
 const sources = [
-  { name: 'OpenAlex', n: oa, color: 'var(--cyg)', note: 'base principal' },
+  { name: 'OpenAlex', n: oa, color: 'var(--cyg)', note: 'base abierta (base principal)' },
+  { name: 'Web of Science', n: wos, color: 'var(--ink)', note: `${wos_stats.total_records} registros UPLA` },
   { name: 'Google Scholar', n: gs, color: 'var(--mfc)', note: 'perfiles verificados' },
-  { name: 'Web of Science', n: 0, color: 'var(--faint)', note: 'exportación pendiente', pend: true },
 ];
 const maxCit = Math.max(...comparison.map((c: any) => c.gs_cit), 1);
 const nf = new Intl.NumberFormat('es-CL');
@@ -24,7 +25,7 @@ const nf = new Intl.NumberFormat('es-CL');
             <div class="cov-row">
               <div class="cov-name">{s.name}<span class="cov-note">{s.note}</span></div>
               <div class="cov-track"><div class="cov-fill" style={`width:${(100 * s.n) / total}%;background:${s.color}`}></div></div>
-              <div class="cov-val">{s.pend ? '—' : `${s.n}/${total}`}</div>
+              <div class="cov-val">{s.n}/{total}</div>
             </div>
           ))}
         </div>
